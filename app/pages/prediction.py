@@ -3,16 +3,12 @@ import streamlit as st
 from app.components import header
 from app.data import CLASSIFIERS, safe_model
 from app.fields import FIELDS
+from app.prediction_utils import pass_probability
 
 header("Student outcome","Enter recent academic results to estimate the likelihood of passing.","PREDICTION WORKSPACE")
 st.caption("The saved model uses first- and second-period grades. This is an estimate after those grading periods, not an early-term warning.")
 PRIMARY=["G1","G2","studytime","failures","absences","age"]
 ADVANCED=[name for name in FIELDS if name not in PRIMARY]
-
-
-def pass_probability(model,row:pd.DataFrame)->float:
-    pass_column=list(model.classes_).index(1)
-    return float(model.predict_proba(row[list(model.feature_names_in_)])[0,pass_column])
 
 
 def render_field(name:str,key:str):
@@ -25,7 +21,7 @@ def render_field(name:str,key:str):
 
 with st.form("student_prediction"):
     st.markdown("#### Academic profile")
-    st.caption("Six key details are shown first. The remaining model inputs are pre-filled with suggested values; open the optional section to review or change them.")
+    st.caption("Six key details are shown first. Other model inputs are prefilled with fixed example values from the form definitions—not personalised or calculated from dataset averages. Review the optional section and replace them with known student details where possible.")
     values={}
     cols=st.columns(3)
     for i,name in enumerate(PRIMARY):

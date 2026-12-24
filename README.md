@@ -1,34 +1,48 @@
 # StudPerf Intelligence
 
-Predict whether a student passes a Portuguese language course, and group students by behavior.
-Built with scikit-learn and Streamlit.
+Predict whether a student passes a Portuguese language course and explore student performance patterns. Built with Python, scikit-learn and Streamlit.
 
 ## Features
 
-| Page | What you get |
+| Page | What it does |
 |---|---|
-| Dashboard | Student count, pass rate, best macro F1, grade distribution, cluster snapshot |
-| Prediction | Pass or Fail with probability from any of 7 saved models |
-| Model Comparison | Metrics table, charts, ROC curves, confusion matrices, reports |
-| Clustering | Assign a student to a K-Means cluster, compare profiles, view plots |
-| Analytics | Filters, charts and saved EDA figures |
-| Project Info | Phase summary, limits and all reports |
+| Dashboard | Summarises the dataset, pass rate, grade distribution and clustering results |
+| Prediction | Estimates pass probability using the saved Logistic Regression model |
+| Model Comparison | Compares seven saved classifiers using metrics, ROC curves, confusion matrices and classification reports |
+| Clustering | Assigns student profiles to K-Means groups and visualises their characteristics |
+| Analytics | Explores student attributes and saved exploratory data analysis |
+| Project Info | Explains the project phases, methodology and limitations |
+
+**Important:** the Prediction page currently uses Logistic Regression. The other six saved classifiers are evaluated on the Model Comparison page; they are not selectable in the prediction form.
 
 ## Dataset
 
-UCI Student Performance (ID 320), Portuguese course, `Dataset/student-por.csv`, 649 rows, 33 columns, `;` separator.
-Target: `Pass = 1` if `G3 >= 10`. 549 students pass and 100 fail.
+- Source: UCI Student Performance dataset (ID 320), Portuguese-language course.
+- File: `Dataset/student-por.csv`
+- Size: 649 students and 33 columns; semicolon-separated.
+- Target: `Pass = 1` when final grade `G3 >= 10` (otherwise 0).
+- The prediction is made after first- and second-period grades (`G1` and `G2`) are available. It is not a prediction made before the student receives grades.
 
-## Phases
+## How prediction works
 
-1. EDA: `src/eda.py`
+The form displays six main inputs: `G1`, `G2`, `studytime`, `failures`, `absences` and `age`. The saved Logistic Regression model expects the full feature set used during training. Other features are therefore populated with fixed example defaults defined in `app/fields.py`.
+
+These defaults are **not personalised values, nor are they calculated from the current student or inferred from dataset averages**. Users should open the optional details section and replace defaults with known student information when available. The app displays the complete feature row used for each prediction.
+
+The probability is the model's estimated probability for the positive class (Pass), using a 0.50 decision threshold. It is an estimate, not a guarantee of a student's final result.
+
+## Project phases
+
+1. Exploratory data analysis: `src/eda.py`
 2. Preprocessing: `src/preprocessing.py`
 3. Logistic Regression and Gaussian Naive Bayes: `src/train_models.py`
 4. KNN and Decision Tree: `src/additional_models.py`
 5. Random Forest, Gradient Boosting and MLP: `src/ensemble_models.py`
-6. K-Means: `src/clustering.py`
+6. K-Means clustering: `src/clustering.py`
 
-## Results (test set, 130 students)
+## Classification results
+
+Saved evaluation results on the held-out test set (130 students). These are existing project results; opening the Streamlit app does not retrain the models.
 
 | Model | Accuracy | Macro F1 | ROC-AUC |
 |---|---:|---:|---:|
@@ -40,7 +54,11 @@ Target: `Pass = 1` if `G3 >= 10`. 549 students pass and 100 fail.
 | KNN (K=3) | 0.8615 | 0.6609 | 0.7450 |
 | Gaussian Naive Bayes | 0.7308 | 0.5965 | 0.5968 |
 
-Clustering: K=2, silhouette 0.1518, cluster sizes 439 and 210.
+Logistic Regression has the highest Macro F1 in the saved comparison. Gradient Boosting has the highest ROC-AUC. Which metric matters most depends on the evaluation objective; accuracy alone does not describe performance on both classes.
+
+## Clustering results and limitation
+
+K-Means uses 17 student-behavior features, with grades excluded. The saved run uses K=2 and reports a silhouette score of 0.1518 (cluster sizes 439 and 210). This indicates weak separation and substantial overlap. Treat clusters as broad exploratory tendencies, not definitive student types or validated risk categories.
 
 ## Project structure
 
@@ -49,72 +67,62 @@ app.py                  Streamlit entry point
 app/
   components.py         Reusable UI pieces
   data.py               Paths and cached loaders
-  fields.py             Student input form
-  pages/                One file per page
-.streamlit/config.toml  Theme and settings
-requirements.txt        Dependencies
-Dataset/                Data and data dictionary
-EDA_Reports/            Phase 1 report and charts
-preprocessed_data/      Phase 2 train/test files
+  fields.py             Student input definitions
+  prediction_utils.py   Prediction probability helper
+  pages/                Streamlit pages
+tests/                  Automated unit tests
+.github/workflows/      GitHub Actions workflow
+Dataset/                Dataset and data dictionary
+EDA_Reports/            EDA report and charts
+preprocessed_data/      Train/test data
 models/                 Saved models (.joblib)
 model_results/          Metrics, plots and reports
-src/                    Phase 1-6 scripts
+src/                    EDA, preprocessing and model scripts
 ```
 
 ## Run locally (Python 3.12)
 
 Windows PowerShell:
 
-```
+```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+pip install pytest
+pytest -q
 streamlit run app.py
 ```
 
 Linux or macOS:
 
-```
+```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+pip install pytest
+pytest -q
 streamlit run app.py
 ```
 
 Open http://localhost:8501.
 
+## GitHub Actions
+
+A workflow in `.github/workflows/tests.yml` installs the app dependencies and runs the unit tests on pushes and pull requests. A passing unit-test workflow does not replace a live browser test or verify that Streamlit Community Cloud has deployed successfully.
+
 ## Deploy on Streamlit Community Cloud
 
-1. Create a GitHub repository.
-2. Upload the contents of this project folder to the repository root. `app.py`, `requirements.txt` and `.streamlit/` must sit at the top level. Keep `models/`, `Dataset/` and `model_results/`.
-3. Sign in at https://share.streamlit.io with GitHub.
-4. Select Create app, then pick your repository and branch.
-5. Set Main file path to `app.py`.
-6. Open Advanced settings and set Python version to 3.12.
-7. Select Deploy.
+1. Sign in at https://share.streamlit.io with GitHub.
+2. Select the repository and `main` branch.
+3. Set the main file path to `app.py`.
+4. Select Python 3.12 in Advanced settings.
+5. Deploy and check the app after the build completes.
 
-Git commands for steps 1 and 2:
+Keep `models/`, `Dataset/` and `model_results/` in the repository. Linux deployment paths are case-sensitive.
 
-```
-git init
-git add .
-git commit -m "StudPerf Intelligence"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/studperf-intelligence.git
-git push -u origin main
-```
+## Notes and safety
 
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| Model fails to load | Keep the versions in `requirements.txt`. Pickled models depend on the scikit-learn version |
-| Install fails on Cloud | Check the Python version is 3.12. Change it by deleting and redeploying the app |
-| File missing message | Confirm the folder names match exactly. Linux paths are case sensitive |
-
-## Notes
-
-- The app only reads models and results. It never trains or writes files.
-- `joblib` files run code when loaded. Load only the files from this project.
-- Pass/fail models use G1 and G2. They predict after the first two grading periods.
-- The `src/` scripts rebuild models and results. Running them overwrites saved files.
+- The Streamlit app reads saved datasets, models and result files; it does not train models or overwrite project artifacts.
+- The `src/` scripts are the training and analysis pipeline. Running them may regenerate or overwrite saved outputs.
+- Joblib model files can execute code when loaded. Only load trusted model files from this repository.
+- The project demonstrates educational ML analysis. It should not be used to make high-stakes decisions about students.

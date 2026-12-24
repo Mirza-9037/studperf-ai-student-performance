@@ -1,46 +1,64 @@
 import pandas as pd
 import streamlit as st
-
 from app.components import header
 from app.data import CLASSIFIERS, safe_model
-from app.fields import FIELDS, input_form
+from app.fields import FIELDS
 
-header("Pass or Fail Prediction", "Pass means final grade G3 of 10 or higher on a 0-20 scale")
-st.info("The saved models use G1 and G2. Use this page after the first two grading periods.")
-
-name = st.selectbox("Model", list(CLASSIFIERS), help="Logistic Regression has the best test macro F1.")
-compare = st.checkbox("Show results from all models")
-values = input_form(list(FIELDS), "predict", "Predict")
+header("Student outcome","Enter recent academic results to estimate the likelihood of passing.","PREDICTION WORKSPACE")
+st.caption("The saved model uses first- and second-period grades. This is an estimate after those grading periods, not an early-term warning.")
+PRIMARY=["G1","G2","studytime","failures","absences","age"]
+ADVANCED=[name for name in FIELDS if name not in PRIMARY]
 
 
-def pass_probability(model, row: pd.DataFrame) -> float:
-    pass_column = list(model.classes_).index(1)
-    return float(model.predict_proba(row[list(model.feature_names_in_)])[0, pass_column])
+def pass_probability(model,row:pd.DataFrame)->float:
+    pass_column=list(model.classes_).index(1)
+    return float(model.predict_proba(row[list(model.feature_names_in_)])[0,pass_column])
 
 
-if values:
-    row = pd.DataFrame([values])
-    model = safe_model(CLASSIFIERS[name][0])
+def render_field(name:str,key:str):
+    label,spec,hint=FIELDS[name]
+    if isinstance(spec,list):
+        return st.selectbox(label,spec,help=hint,key=key)
+    low,high,default=spec
+    return st.number_input(label,min_value=low,max_value=high,value=default,help=hint,key=key)
+
+
+with st.form("student_prediction"):
+    st.markdown("#### Academic profile")
+    st.caption("Six key details are shown first. The remaining model inputs are pre-filled with suggested values; open the optional section to review or change them.")
+    values={}
+    cols=st.columns(3)
+    for i,name in enumerate(PRIMARY):
+        with cols[i%3]:
+            values[name]=render_field(name,f"primary_{name}")
+    with st.expander("Review all other student details · optional"):
+        extra_cols=st.columns(3)
+        for i,name in enumerate(ADVANCED):
+            with extra_cols[i%3]:
+                values[name]=render_field(name,f"advanced_{name}")
+    submitted=st.form_submit_button("Calculate outcome",type="primary",use_container_width=True)
+
+if submitted:
+    row=pd.DataFrame([values])
+    model=safe_model(CLASSIFIERS["Logistic Regression"][0])
     if model is not None:
         try:
-            probability = pass_probability(model, row)
-            left, right = st.columns(2)
-            left.metric("Prediction", "Pass" if probability >= 0.5 else "Fail")
-            right.metric("Probability of passing", f"{probability:.1%}")
-            st.progress(min(max(probability, 0.0), 1.0))
+            probability=pass_probability(model,row)
+            passed=probability>=0.5
+            st.markdown("---")
+            st.markdown("### Result")
+            left,right=st.columns([1,2])
+            with left: st.metric("Estimated outcome","Likely to pass" if passed else "At risk")
+            with right:
+                st.metric("Probability of passing",f"{probability:.1%}")
+                st.progress(min(max(probability,0.0),1.0))
+            if probability>=.7: st.success("The model estimates a stronger likelihood of passing.")
+            elif passed: st.info("The estimate is above the pass threshold, but the outcome is not certain.")
+            else: st.warning("The model estimates a higher risk of not reaching the passing grade.")
+            st.caption("Logistic Regression · Decision threshold 0.50 · Pass means G3 ≥ 10/20")
+            with st.expander("Review values used by the model"):
+                st.dataframe(row.T.rename(columns={0:"Value"}),use_container_width=True)
         except Exception as error:
-            st.error(f"Prediction failed: {error}")
-
-    if compare:
-        results = []
-        for other, (filename, _) in CLASSIFIERS.items():
-            other_model = safe_model(filename)
-            if other_model is None:
-                continue
-            try:
-                probability = pass_probability(other_model, row)
-                results.append({"Model": other, "Prediction": "Pass" if probability >= 0.5 else "Fail",
-                                "P(pass)": round(probability, 4)})
-            except Exception as error:
-                st.error(f"{other} failed: {error}")
-        st.dataframe(pd.DataFrame(results), hide_index=True, width="stretch")
+            st.error(f"Prediction could not be completed: {error}")
+else:
+    st.caption("No prediction has been run yet.")

@@ -1,16 +1,15 @@
-"""Reusable UI pieces."""
-
+"""Shared presentation components for the StudPerf interface."""
 import re
 from pathlib import Path
-
 import streamlit as st
-
 from app.data import ROOT
 
 
-def header(title: str, subtitle: str) -> None:
+def header(title: str, subtitle: str, eyebrow: str = "STUDPERF INTELLIGENCE") -> None:
+    st.markdown(f'<div class="small-eyebrow">{eyebrow}</div>', unsafe_allow_html=True)
     st.title(title)
-    st.caption(subtitle)
+    st.markdown(f'<p class="lead-copy">{subtitle}</p>', unsafe_allow_html=True)
+    st.markdown("<hr>", unsafe_allow_html=True)
 
 
 def show_image(path: Path, caption: str | None = None) -> None:
@@ -24,7 +23,7 @@ def show_image(path: Path, caption: str | None = None) -> None:
 
 
 def show_report(path: Path) -> None:
-    """Render a Markdown report. Local links and images are removed because they do not resolve in the app."""
+    """Render Markdown while stripping broken local links and images."""
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:

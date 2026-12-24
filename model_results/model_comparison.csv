@@ -1,0 +1,3 @@
+model,threshold,accuracy,precision,recall_pass,recall_fail,f1_score,macro_f1,roc_auc,tn,fp,fn,tp
+Logistic Regression,0.5,0.9077,0.9455,0.9455,0.7,0.9455,0.8227,0.9273,14,6,6,104
+Gaussian Naive Bayes,0.5,0.7308,0.8947,0.7727,0.5,0.8293,0.5965,0.5968,10,10,25,85

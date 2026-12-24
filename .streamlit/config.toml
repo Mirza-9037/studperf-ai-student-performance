@@ -1,9 +1,11 @@
 [theme]
 base = "light"
-primaryColor = "#2F5D8C"
-textColor = "#000000"
-font = "'Times New Roman', Times, serif"
-headingFont = "'Times New Roman', Times, serif"
+primaryColor = "#9F2D32"
+backgroundColor = "#FBFAF8"
+secondaryBackgroundColor = "#F2F0ED"
+textColor = "#171717"
+font = "sans serif"
+headingFont = "sans serif"
 
 [browser]
 gatherUsageStats = false

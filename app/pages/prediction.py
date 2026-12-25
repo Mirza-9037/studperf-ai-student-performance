@@ -21,7 +21,7 @@ def render_field(name:str,key:str):
 
 with st.form("student_prediction"):
     st.markdown("#### Academic profile")
-    st.caption("Six key details are shown first. Other model inputs are prefilled with fixed example values from the form definitions—not personalised or calculated from dataset averages. Review the optional section and replace them with known student details where possible.")
+    st.caption("Six key details are shown first. Remaining inputs start with example values defined by the form—not personalised or calculated from dataset averages. Open the optional section and update them using the student’s actual details whenever available.")
     values={}
     cols=st.columns(3)
     for i,name in enumerate(PRIMARY):

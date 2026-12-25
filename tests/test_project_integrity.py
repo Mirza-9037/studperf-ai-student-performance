@@ -8,7 +8,6 @@ from app.fields import FIELDS
 from app.prediction_utils import pass_probability
 
 
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def _example_row(feature_names):
@@ -28,11 +27,11 @@ def test_dataset_and_evaluation_artifacts_are_present_and_consistent():
     assert students["G3"].between(0, 20).all()
     assert set(comparison["model"]) == {
         "Logistic Regression",
-        "Gradient Boosting",
+        "Gradient Boosting (depth=2)",
         "MLP Neural Network",
-        "Decision Tree",
-        "Random Forest",
-        "KNN",
+        "Decision Tree (depth=7)",
+        "Random Forest (depth=10)",
+        "KNN (K=3)",
         "Gaussian Naive Bayes",
     }
 

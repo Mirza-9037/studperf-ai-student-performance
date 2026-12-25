@@ -50,4 +50,4 @@ def test_saved_clustering_model_loads_and_accepts_example_profile():
     cluster = model.predict(row)
 
     assert len(cluster) == 1
-    assert int(cluster[0]) in range(model.n_clusters)
+    assert int(cluster[0]) in range(model[-1].cluster_centers_.shape[0])

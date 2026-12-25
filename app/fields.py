@@ -61,28 +61,3 @@ def input_form(names: list[str], key: str, button: str):
         submitted = st.form_submit_button(button, type="primary")
     return values if submitted else None
 
-
-def compact_prediction_form(names: list[str], key: str, button: str):
-    """Keep the two academic signals visible; group remaining model inputs into optional-to-edit sections."""
-    values = {}
-    with st.form(key):
-        st.markdown("**Academic performance**")
-        st.caption("The model needs both grading-period scores. All other features are prefilled with dataset-based defaults.")
-        grades = st.columns(2)
-        for column, name in zip(grades, ("G1", "G2")):
-            with column:
-                values[name] = _field_widget(name, key)
-
-        groups = {
-            "Student background": ["school", "sex", "age", "address", "famsize", "Pstatus", "Medu", "Fedu", "Mjob", "Fjob", "reason", "guardian"],
-            "Study & school support": ["traveltime", "studytime", "failures", "schoolsup", "famsup", "paid", "activities", "nursery", "higher", "internet"],
-            "Lifestyle & wellbeing": ["romantic", "famrel", "freetime", "goout", "Dalc", "Walc", "health", "absences"],
-        }
-        for title, group in groups.items():
-            with st.expander(f"{title} · {len(group)} fields", expanded=False):
-                cols = st.columns(2)
-                for index, name in enumerate(group):
-                    with cols[index % 2]:
-                        values[name] = _field_widget(name, key)
-        submitted = st.form_submit_button(button, type="primary", use_container_width=True)
-    return values if submitted else None

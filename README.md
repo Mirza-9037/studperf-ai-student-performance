@@ -1,5 +1,11 @@
 # StudPerf Intelligence
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://studperf-ai-student-performance.streamlit.app/)
+
+**Live application:** https://studperf-ai-student-performance.streamlit.app/
+
+StudPerf Intelligence is publicly deployed on **Streamlit Community Cloud**. Open the live website to use the application; visitors do not need to install Python or run the project locally.
+
 Predict whether a student passes a Portuguese language course and explore student performance patterns. Built with Python, scikit-learn and Streamlit.
 
 ## Features
@@ -110,13 +116,24 @@ Open http://localhost:8501.
 
 A workflow in `.github/workflows/tests.yml` installs the app dependencies and runs the unit tests on pushes and pull requests. A passing unit-test workflow does not replace a live browser test or verify that Streamlit Community Cloud has deployed successfully.
 
-## Deploy on Streamlit Community Cloud
+## Live deployment
 
-1. Sign in at https://share.streamlit.io with GitHub.
-2. Select the repository and `main` branch.
-3. Set the main file path to `app.py`.
-4. Select Python 3.12 in Advanced settings.
-5. Deploy and check the app after the build completes.
+The public application is hosted on Streamlit Community Cloud:
+
+**https://studperf-ai-student-performance.streamlit.app/**
+
+The deployment is connected to this GitHub repository, using the `main` branch and `app.py` as the entry point. Streamlit Community Cloud rebuilds the application when changes are pushed to the connected branch. Dependency changes may trigger a fresh package installation.
+
+### Deployment configuration
+
+- Hosting: Streamlit Community Cloud
+- Repository: `Mirza-9037/studperf-ai-student-performance`
+- Branch: `main`
+- Main file: `app.py`
+- Python: `3.12`
+- Dependencies: `requirements.txt`
+
+To manage or redeploy the app, open https://share.streamlit.io, sign in with the GitHub account connected to this repository, and select the existing StudPerf Intelligence deployment.
 
 Keep `models/`, `Dataset/` and `model_results/` in the repository. Linux deployment paths are case-sensitive.
 
